@@ -52,6 +52,25 @@ def test_slices():
     assert_decoded(pixbuf.pixbuf_to_cairo_png(pixbuf_obj))
 
 
+def test_pixbuf_to_cairo_png_frees_buffer(monkeypatch):
+    pixbuf_obj, format_name = pixbuf.decode_to_pixbuf(PNG_BYTES)
+    assert format_name == 'png'
+    calls = []
+    orig_glib = pixbuf.glib
+
+    class GlibProxy:
+        def __getattr__(self, name):
+            return getattr(orig_glib, name)
+
+        def g_free(self, pointer):
+            calls.append(pointer != pixbuf.ffi.NULL)
+            return orig_glib.g_free(pointer)
+
+    monkeypatch.setattr(pixbuf, 'glib', GlibProxy())
+    assert_decoded(pixbuf.pixbuf_to_cairo_png(pixbuf_obj))
+    assert calls == [True]
+
+
 def test_size():
     pixbuf_obj, format_name = pixbuf.decode_to_pixbuf(PNG_BYTES, 10, 10)
     assert format_name == 'png'
