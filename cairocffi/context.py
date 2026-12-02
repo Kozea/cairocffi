@@ -10,7 +10,7 @@
 """
 
 from . import _check_status, _keepref, cairo, constants, ffi
-from .fonts import FontFace, FontOptions, ScaledFont, _encode_string
+from .fonts import FontFace, FontOptions, ScaledFont, TextExtents, _encode_string
 from .matrix import Matrix
 from .patterns import Pattern
 from .surfaces import Surface
@@ -1966,8 +1966,9 @@ class Context(object):
 
         :param text: The text to measure, as an Unicode or UTF-8 string.
         :returns:
-            A ``(x_bearing, y_bearing, width, height, x_advance, y_advance)``
-            tuple of floats.
+            A :class:`TextExtents`
+            ``(x_bearing, y_bearing, width, height, x_advance, y_advance)``
+            named tuple of floats.
 
         ``x_bearing``
             The horizontal distance
@@ -2000,12 +2001,7 @@ class Context(object):
         extents = ffi.new('cairo_text_extents_t *')
         cairo.cairo_text_extents(self._pointer, _encode_string(text), extents)
         self._check_status()
-        # returning extents as is would be a nice API,
-        # but return a tuple for compat with pycairo.
-        return (
-            extents.x_bearing, extents.y_bearing,
-            extents.width, extents.height,
-            extents.x_advance, extents.y_advance)
+        return TextExtents._from_cdata(extents)
 
     def glyph_extents(self, glyphs):
         """Returns the extents for a list of glyphs.
@@ -2021,8 +2017,9 @@ class Context(object):
             A list of glyphs.
             See :meth:`show_text_glyphs` for the data structure.
         :returns:
-            A ``(x_bearing, y_bearing, width, height, x_advance, y_advance)``
-            tuple of floats.
+            A :class:`TextExtents`
+            ``(x_bearing, y_bearing, width, height, x_advance, y_advance)``
+            named tuple of floats.
             See :meth:`text_extents` for details.
 
         """
@@ -2031,10 +2028,7 @@ class Context(object):
         cairo.cairo_glyph_extents(
             self._pointer, glyphs, len(glyphs), extents)
         self._check_status()
-        return (
-            extents.x_bearing, extents.y_bearing,
-            extents.width, extents.height,
-            extents.x_advance, extents.y_advance)
+        return TextExtents._from_cdata(extents)
 
     def show_text(self, text):
         """A drawing operator that generates the shape from a string text,

@@ -154,7 +154,7 @@ from .patterns import (  # noqa isort:skip
     Pattern, SolidPattern, SurfacePattern, Gradient, LinearGradient,
     RadialGradient)
 from .fonts import (  # noqa isort:skip
-    FontFace, ToyFontFace, ScaledFont, FontOptions)
+    FontFace, ToyFontFace, ScaledFont, FontOptions, TextExtents)
 from .context import Context  # noqa isort:skip
 from .matrix import Matrix  # noqa isort:skip
 
