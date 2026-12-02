@@ -11,11 +11,9 @@
 
 import ctypes
 import io
-import operator
 import os
 import sys
 import weakref
-from functools import reduce
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -77,20 +75,13 @@ def _encode_filename(filename):  # pragma: no cover
 def from_buffer(obj):
     """Return ``(pointer_address, length_in_bytes)`` for a buffer object."""
     if hasattr(obj, 'buffer_info'):
-        # Looks like a array.array object.
+        # Looks like an array.array object.
         address, length = obj.buffer_info()
         return address, length * obj.itemsize
-    elif hasattr(obj, '__array_interface__'):
-        # Looks like a numpy.ndarray object
-        length = reduce(operator.mul, obj.shape)
-        return ctypes.addressof(ctypes.c_char.from_buffer(obj)), length
     else:
-        # Other buffers.
-        # XXX Unfortunately ctypes.c_char.from_buffer
-        # does not have length information,
-        # and we’re not sure that len(obj) is measured in bytes.
-        # (It’s not for array.array, though that is taken care of.)
-        return ctypes.addressof(ctypes.c_char.from_buffer(obj)), len(obj)
+        return (
+            ctypes.addressof(ctypes.c_char.from_buffer(obj)),
+            memoryview(obj).nbytes)
 
 
 class KeepAlive(object):
