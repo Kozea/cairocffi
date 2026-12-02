@@ -9,8 +9,30 @@
 
 """
 
+from collections import namedtuple
+
 from . import _check_status, _keepref, cairo, constants, ffi
 from .matrix import Matrix
+
+
+class TextExtents(namedtuple(
+    'TextExtents',
+    ('x_bearing', 'y_bearing', 'width', 'height', 'x_advance', 'y_advance'),
+)):
+    """Stores the extents of a single glyph or a string of glyphs
+    in user-space coordinates.
+
+    """
+
+    __slots__ = ()
+
+    @classmethod
+    def _from_cdata(cls, extents):
+        """Build a :class:`TextExtents` from a ``cairo_text_extents_t *``."""
+        return cls(
+            extents.x_bearing, extents.y_bearing,
+            extents.width, extents.height,
+            extents.x_advance, extents.y_advance)
 
 
 def _encode_string(string):
@@ -254,8 +276,9 @@ class ScaledFont(object):
 
         :param text: The text to measure, as an Unicode or UTF-8 string.
         :returns:
-            A ``(x_bearing, y_bearing, width, height, x_advance, y_advance)``
-            tuple of floats.
+            A :class:`TextExtents`
+            ``(x_bearing, y_bearing, width, height, x_advance, y_advance)``
+            named tuple of floats.
             See :meth:`Context.text_extents` for details.
 
         """
@@ -263,10 +286,7 @@ class ScaledFont(object):
         cairo.cairo_scaled_font_text_extents(
             self._pointer, _encode_string(text), extents)
         self._check_status()
-        return (
-            extents.x_bearing, extents.y_bearing,
-            extents.width, extents.height,
-            extents.x_advance, extents.y_advance)
+        return TextExtents._from_cdata(extents)
 
     def glyph_extents(self, glyphs):
         """Returns the extents for a list of glyphs.
@@ -283,8 +303,9 @@ class ScaledFont(object):
             Each glyph is a ``(glyph_id, x, y)`` tuple
             of an integer and two floats.
         :returns:
-            A ``(x_bearing, y_bearing, width, height, x_advance, y_advance)``
-            tuple of floats.
+            A :class:`TextExtents`
+            ``(x_bearing, y_bearing, width, height, x_advance, y_advance)``
+            named tuple of floats.
             See :meth:`Context.text_extents` for details.
 
         """
@@ -293,10 +314,7 @@ class ScaledFont(object):
         cairo.cairo_scaled_font_glyph_extents(
             self._pointer, glyphs, len(glyphs), extents)
         self._check_status()
-        return (
-            extents.x_bearing, extents.y_bearing,
-            extents.width, extents.height,
-            extents.x_advance, extents.y_advance)
+        return TextExtents._from_cdata(extents)
 
     def text_to_glyphs(self, x, y, text, with_clusters):
         """Converts a string of text to a list of glyphs,

@@ -145,6 +145,10 @@ FontOptions
 .. autoclass:: FontOptions(**values)
     :members:
 
+TextExtents
+-----------
+.. autoclass:: TextExtents(x_bearing, y_bearing, width, height, x_advance, y_advance)
+
 
 Enumerated values
 =================

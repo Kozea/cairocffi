@@ -32,8 +32,8 @@ from . import (  # isort:skip
     PDF_OUTLINE_ROOT, SVG_UNIT_PC, SVG_UNIT_PT, SVG_UNIT_PX, SVG_UNIT_USER,
     TAG_LINK, Context, FontFace, FontOptions, ImageSurface, LinearGradient,
     Matrix, Pattern, PDFSurface, PSSurface, RadialGradient, RecordingSurface,
-    ScaledFont, SolidPattern, Surface, SurfacePattern, SVGSurface, ToyFontFace,
-    cairo_version, cairo_version_string)
+    ScaledFont, SolidPattern, Surface, SurfacePattern, SVGSurface, TextExtents,
+    ToyFontFace, cairo_version, cairo_version_string)
 
 if sys.byteorder == 'little':
     def pixel(argb):  # pragma: no cover
@@ -1223,6 +1223,17 @@ def test_glyphs():
         round_tuple(font.text_extents(text)))
     assert round_tuple(font.glyph_extents(glyphs)) == (
         round_tuple(context.glyph_extents(glyphs)))
+    for extents in (
+        context.text_extents(text),
+        context.glyph_extents(glyphs),
+        font.text_extents(text),
+        font.glyph_extents(glyphs),
+    ):
+        assert isinstance(extents, TextExtents)
+        assert (
+            extents.x_bearing, extents.y_bearing,
+            extents.width, extents.height,
+            extents.x_advance, extents.y_advance) == extents
 
     assert context.copy_path() == []
     context.glyph_path(glyphs)
